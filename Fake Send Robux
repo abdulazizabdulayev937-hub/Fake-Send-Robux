@@ -1,0 +1,746 @@
+-- Roblox Dark Mode "Send Robux" Fake GUI (Auto Comma Number Format & Custom #3D5EF6 Color)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local currentBalance = 56052 -- Boshlang'ich balans
+local customButtonColor = Color3.fromRGB(61, 94, 246) -- #3D5EF6
+
+-- 1. Asosiy ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "AnimatedSendRobuxGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- 2. Ochish uchun kichik tugma
+local openButton = Instance.new("TextButton")
+openButton.Size = UDim2.new(0, 45, 0, 45)
+openButton.Position = UDim2.new(0, 15, 0, 100)
+openButton.BackgroundColor3 = Color3.fromRGB(35, 39, 42)
+openButton.Text = ""
+openButton.Parent = screenGui
+
+local openCorner = Instance.new("UICorner")
+openCorner.CornerRadius = UDim.new(1, 0)
+openCorner.Parent = openButton
+
+local openIcon = Instance.new("ImageLabel")
+openIcon.Size = UDim2.new(0, 24, 0, 24)
+openIcon.Position = UDim2.new(0.5, -12, 0.5, -12)
+openIcon.BackgroundTransparency = 1
+openIcon.Image = "rbxassetid://11560341132"
+openIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+openIcon.Parent = openButton
+
+-- 3. Asosiy Qora Oyna
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 360, 0, 420)
+mainFrame.Position = UDim2.new(0.5, -180, 0.5, -210)
+mainFrame.BackgroundColor3 = Color3.fromRGB(25, 27, 31)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = false
+mainFrame.Visible = false
+mainFrame.Parent = screenGui
+
+local frameCorner = Instance.new("UICorner")
+frameCorner.CornerRadius = UDim.new(0, 12)
+frameCorner.Parent = mainFrame
+
+-- 4. Yuqori qism (TopBar)
+local topBar = Instance.new("Frame")
+topBar.Size = UDim2.new(1, 0, 0, 50)
+topBar.BackgroundTransparency = 1
+topBar.Parent = mainFrame
+
+local titleIcon = Instance.new("ImageLabel")
+titleIcon.Size = UDim2.new(0, 20, 0, 20)
+titleIcon.Position = UDim2.new(0, 15, 0.5, -10)
+titleIcon.BackgroundTransparency = 1
+titleIcon.Image = "rbxassetid://125746152594286"
+titleIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+titleIcon.Parent = topBar
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(0, 150, 1, 0)
+titleLabel.Position = UDim2.new(0, 42, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "Send Robux"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 15
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = topBar
+
+-- Balans badge
+local balanceBadge = Instance.new("Frame")
+balanceBadge.Size = UDim2.new(0, 130, 0, 28)
+balanceBadge.Position = UDim2.new(1, -155, 0.5, -14)
+balanceBadge.BackgroundColor3 = Color3.fromRGB(35, 38, 44)
+balanceBadge.Parent = topBar
+
+local balanceCorner = Instance.new("UICorner")
+balanceCorner.CornerRadius = UDim.new(1, 0)
+balanceCorner.Parent = balanceBadge
+
+local balanceIcon = Instance.new("ImageLabel")
+balanceIcon.Size = UDim2.new(0, 18, 0, 18)
+balanceIcon.Position = UDim2.new(0, 8, 0.5, -9)
+balanceIcon.BackgroundTransparency = 1
+balanceIcon.Image = "rbxassetid://11560341132"
+balanceIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+balanceIcon.Parent = balanceBadge
+
+local function formatNumber(num)
+	local formatted = tostring(num)
+	while true do
+		local k
+		formatted, k = string.gsub(formatted, "^(-?%d+)(%d%d%d)", '%1,%2')
+		if k == 0 then break end
+	end
+	return formatted
+end
+
+local balanceText = Instance.new("TextLabel")
+balanceText.Size = UDim2.new(1, -30, 1, 0)
+balanceText.Position = UDim2.new(0, 30, 0, 0)
+balanceText.BackgroundTransparency = 1
+balanceText.Text = formatNumber(currentBalance)
+balanceText.TextColor3 = Color3.fromRGB(255, 255, 255)
+balanceText.TextSize = 11
+balanceText.Font = Enum.Font.GothamBold
+balanceText.TextXAlignment = Enum.TextXAlignment.Left
+balanceText.Parent = balanceBadge
+
+-- Chiqish (X) tugmasi
+local closeButton = Instance.new("ImageButton")
+closeButton.Size = UDim2.new(0, 22, 0, 22)
+closeButton.Position = UDim2.new(1, -30, 0.5, -11)
+closeButton.BackgroundTransparency = 1
+closeButton.Image = "rbxassetid://86672978542721"
+closeButton.ImageColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.Parent = topBar
+
+-- Container
+local container = Instance.new("Frame")
+container.Size = UDim2.new(1, 0, 1, -50)
+container.Position = UDim2.new(0, 0, 0, 50)
+container.BackgroundTransparency = 1
+container.Parent = mainFrame
+
+-- ================= 1-QADAM: DO'STLAR =================
+local step1 = Instance.new("Frame")
+step1.Size = UDim2.new(1, 0, 1, 0)
+step1.BackgroundTransparency = 1
+step1.Visible = true
+step1.Parent = container
+
+local searchBoxBg = Instance.new("Frame")
+searchBoxBg.Size = UDim2.new(0.9, 0, 0, 38)
+searchBoxBg.Position = UDim2.new(0.05, 0, 0, 8)
+searchBoxBg.BackgroundColor3 = Color3.fromRGB(35, 38, 44)
+searchBoxBg.Parent = step1
+
+local searchCorner = Instance.new("UICorner")
+searchCorner.CornerRadius = UDim.new(0, 8)
+searchCorner.Parent = searchBoxBg
+
+local searchInput = Instance.new("TextBox")
+searchInput.Size = UDim2.new(1, -20, 1, 0)
+searchInput.Position = UDim2.new(0, 15, 0, 0)
+searchInput.BackgroundTransparency = 1
+searchInput.PlaceholderText = "Search by username"
+searchInput.Text = ""
+searchInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+searchInput.PlaceholderColor3 = Color3.fromRGB(130, 130, 130)
+searchInput.TextSize = 13
+searchInput.Font = Enum.Font.Gotham
+searchInput.TextXAlignment = Enum.TextXAlignment.Left
+searchInput.Parent = searchBoxBg
+
+local friendsTitle = Instance.new("TextLabel")
+friendsTitle.Size = UDim2.new(0.9, 0, 0, 22)
+friendsTitle.Position = UDim2.new(0.05, 0, 0, 50)
+friendsTitle.BackgroundTransparency = 1
+friendsTitle.Text = "My friends"
+friendsTitle.TextColor3 = Color3.fromRGB(150, 150, 150)
+friendsTitle.TextSize = 11
+friendsTitle.Font = Enum.Font.GothamBold
+friendsTitle.TextXAlignment = Enum.TextXAlignment.Left
+friendsTitle.Parent = step1
+
+local friendsScroll = Instance.new("ScrollingFrame")
+friendsScroll.Size = UDim2.new(0.9, 0, 0, 260)
+friendsScroll.Position = UDim2.new(0.05, 0, 0, 75)
+friendsScroll.BackgroundTransparency = 1
+friendsScroll.BorderSizePixel = 0
+friendsScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+friendsScroll.ScrollBarThickness = 3
+friendsScroll.Parent = step1
+
+local uiListLayout = Instance.new("UIListLayout")
+uiListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+uiListLayout.Padding = UDim.new(0, 5)
+uiListLayout.Parent = friendsScroll
+
+
+-- ================= 2-QADAM: MIQDORNI TANLASH =================
+local step2 = Instance.new("Frame")
+step2.Size = UDim2.new(1, 0, 1, 0)
+step2.BackgroundTransparency = 1
+step2.Visible = false
+step2.Parent = container
+
+local profileMini = Instance.new("Frame")
+profileMini.Size = UDim2.new(0.9, 0, 0, 55)
+profileMini.Position = UDim2.new(0.05, 0, 0, 8)
+profileMini.BackgroundTransparency = 1
+profileMini.Parent = step2
+
+local miniAvatar = Instance.new("ImageLabel")
+miniAvatar.Size = UDim2.new(0, 36, 0, 36)
+miniAvatar.Position = UDim2.new(0.5, -18, 0, 0)
+miniAvatar.BackgroundColor3 = Color3.fromRGB(45, 48, 55)
+miniAvatar.Image = ""
+miniAvatar.Parent = profileMini
+
+local miniAvCorner = Instance.new("UICorner")
+miniAvCorner.CornerRadius = UDim.new(1, 0)
+miniAvCorner.Parent = miniAvatar
+
+local miniName = Instance.new("TextLabel")
+miniName.Size = UDim2.new(1, 0, 0, 18)
+miniName.Position = UDim2.new(0, 0, 0, 38)
+miniName.BackgroundTransparency = 1
+miniName.Text = "Username"
+miniName.TextColor3 = Color3.fromRGB(255, 255, 255)
+miniName.TextSize = 13
+miniName.Font = Enum.Font.GothamBold
+miniName.TextXAlignment = Enum.TextXAlignment.Center
+miniName.Parent = profileMini
+
+local amountDisplayContainer = Instance.new("Frame")
+amountDisplayContainer.Size = UDim2.new(0, 130, 0, 38)
+amountDisplayContainer.Position = UDim2.new(0.5, -65, 0, 68)
+amountDisplayContainer.BackgroundColor3 = Color3.fromRGB(35, 38, 44)
+amountDisplayContainer.BorderSizePixel = 0
+amountDisplayContainer.Parent = step2
+
+local amountDisplayCorner = Instance.new("UICorner")
+amountDisplayCorner.CornerRadius = UDim.new(0, 8)
+amountDisplayCorner.Parent = amountDisplayContainer
+
+local amountIcon = Instance.new("ImageLabel")
+amountIcon.Size = UDim2.new(0, 20, 0, 20)
+amountIcon.Position = UDim2.new(0, 10, 0.5, -10)
+amountIcon.BackgroundTransparency = 1
+amountIcon.Image = "rbxassetid://11560341132"
+amountIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+amountIcon.Parent = amountDisplayContainer
+
+local amountTextBox = Instance.new("TextBox")
+amountTextBox.Size = UDim2.new(1, -35, 1, 0)
+amountTextBox.Position = UDim2.new(0, 35, 0, 0)
+amountTextBox.BackgroundTransparency = 1
+amountTextBox.Text = "10"
+amountTextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+amountTextBox.TextSize = 16
+amountTextBox.Font = Enum.Font.GothamBold
+amountTextBox.TextXAlignment = Enum.TextXAlignment.Left
+amountTextBox.ClearTextOnFocus = false
+amountTextBox.Parent = amountDisplayContainer
+
+local amounts = {10, 25, 50, 100, 200}
+local selectedAmount = 10
+
+for i, amt in ipairs(amounts) do
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0, 52, 0, 36)
+	btn.Position = UDim2.new(0, 18 + (i - 1) * 60, 0, 125)
+	btn.BackgroundColor3 = Color3.fromRGB(35, 38, 44)
+	btn.Text = ""
+	btn.Parent = step2
+	
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 8)
+	c.Parent = btn
+	
+	local bIcon = Instance.new("ImageLabel")
+	bIcon.Size = UDim2.new(0, 14, 0, 14)
+	bIcon.Position = UDim2.new(0, 5, 0.5, -7)
+	bIcon.BackgroundTransparency = 1
+	bIcon.Image = "rbxassetid://11560341132"
+	bIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+	bIcon.Parent = btn
+	
+	local bText = Instance.new("TextLabel")
+	bText.Size = UDim2.new(1, -20, 1, 0)
+	bText.Position = UDim2.new(0, 20, 0, 0)
+	bText.BackgroundTransparency = 1
+	bText.Text = formatNumber(amt)
+	bText.TextColor3 = Color3.fromRGB(200, 200, 200)
+	bText.TextSize = 11
+	bText.Font = Enum.Font.GothamBold
+	bText.TextXAlignment = Enum.TextXAlignment.Left
+	bText.Parent = btn
+	
+	btn.MouseButton1Click:Connect(function()
+		selectedAmount = amt
+		amountTextBox.Text = formatNumber(amt)
+	end)
+end
+
+-- TextBoxga raqam yozilganda avtomatik 1,000, 10,000 ko'rinishiga o'tkazish
+local isUpdatingText = false
+amountTextBox:GetPropertyChangedSignal("Text"):Connect(function()
+	if isUpdatingText then return end
+	isUpdatingText = true
+	
+	local rawText = amountTextBox.Text:gsub("[^%d]", "") -- Faqat raqamlarni qoldirish
+	local val = tonumber(rawText)
+	
+	if val then
+		selectedAmount = val
+		amountTextBox.Text = formatNumber(val)
+		amountTextBox.CursorPosition = #amountTextBox.Text + 1
+	else
+		selectedAmount = 0
+		amountTextBox.Text = ""
+	end
+	
+	isUpdatingText = false
+end)
+
+local nextButton = Instance.new("TextButton")
+nextButton.Size = UDim2.new(0.9, 0, 0, 38)
+nextButton.Position = UDim2.new(0.05, 0, 0, 175)
+nextButton.BackgroundColor3 = customButtonColor
+nextButton.Text = "Next"
+nextButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+nextButton.TextSize = 13
+nextButton.Font = Enum.Font.GothamBold
+nextButton.Parent = step2
+
+local nextCorner = Instance.new("UICorner")
+nextCorner.CornerRadius = UDim.new(0, 8)
+nextCorner.Parent = nextButton
+
+
+-- ================= 3-QADAM: TASDIQLASH =================
+local step3 = Instance.new("Frame")
+step3.Size = UDim2.new(1, 0, 1, 0)
+step3.BackgroundTransparency = 1
+step3.Visible = false
+step3.Parent = container
+
+local bigAvatar = Instance.new("ImageLabel")
+bigAvatar.Size = UDim2.new(0, 52, 0, 52)
+bigAvatar.Position = UDim2.new(0.5, -26, 0, 15)
+bigAvatar.BackgroundColor3 = Color3.fromRGB(45, 48, 55)
+bigAvatar.Image = ""
+bigAvatar.Parent = step3
+
+local bAvCorner = Instance.new("UICorner")
+bAvCorner.CornerRadius = UDim.new(1, 0)
+bAvCorner.Parent = bigAvatar
+
+local finalName = Instance.new("TextLabel")
+finalName.Size = UDim2.new(1, 0, 0, 18)
+finalName.Position = UDim2.new(0, 0, 0, 75)
+finalName.BackgroundTransparency = 1
+finalName.Text = "Username"
+finalName.TextColor3 = Color3.fromRGB(255, 255, 255)
+finalName.TextSize = 13
+finalName.Font = Enum.Font.GothamBold
+finalName.TextXAlignment = Enum.TextXAlignment.Center
+finalName.Parent = step3
+
+local finalAmountContainer = Instance.new("Frame")
+finalAmountContainer.Size = UDim2.new(0, 220, 0, 32)
+finalAmountContainer.Position = UDim2.new(0.5, -110, 0, 105)
+finalAmountContainer.BackgroundTransparency = 1
+finalAmountContainer.Parent = step3
+
+local finalAmountIcon = Instance.new("ImageLabel")
+finalAmountIcon.Size = UDim2.new(0, 22, 0, 22)
+finalAmountIcon.Position = UDim2.new(0, 20, 0.5, -11)
+finalAmountIcon.BackgroundTransparency = 1
+finalAmountIcon.Image = "rbxassetid://11560341132"
+finalAmountIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+finalAmountIcon.Parent = finalAmountContainer
+
+local finalAmountText = Instance.new("TextLabel")
+finalAmountText.Size = UDim2.new(1, -50, 1, 0)
+finalAmountText.Position = UDim2.new(0, 48, 0, 0)
+finalAmountText.BackgroundTransparency = 1
+finalAmountText.Text = "10"
+finalAmountText.TextColor3 = Color3.fromRGB(255, 255, 255)
+finalAmountText.TextSize = 22
+finalAmountText.Font = Enum.Font.GothamBold
+finalAmountText.TextXAlignment = Enum.TextXAlignment.Left
+finalAmountText.Parent = finalAmountContainer
+
+-- SEND TUGMASI (#3D5EF6 rangida va bosilganda animatsiya bilan)
+local sendFinalBtn = Instance.new("TextButton")
+sendFinalBtn.Size = UDim2.new(0.9, 0, 0, 38)
+sendFinalBtn.Position = UDim2.new(0.05, 0, 0, 160)
+sendFinalBtn.BackgroundColor3 = customButtonColor
+sendFinalBtn.Text = "Send"
+sendFinalBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+sendFinalBtn.TextSize = 13
+sendFinalBtn.Font = Enum.Font.GothamBold
+sendFinalBtn.AutoButtonColor = false
+sendFinalBtn.Parent = step3
+
+local sfCorner = Instance.new("UICorner")
+sfCorner.CornerRadius = UDim.new(0, 8)
+sfCorner.Parent = sendFinalBtn
+
+
+-- ================= 4-QADAM: PROCESSING =================
+local stepProcess = Instance.new("Frame")
+stepProcess.Size = UDim2.new(1, 0, 1, 0)
+stepProcess.BackgroundTransparency = 1
+stepProcess.Visible = false
+stepProcess.Parent = container
+
+local processAvatar = Instance.new("ImageLabel")
+processAvatar.Size = UDim2.new(0, 52, 0, 52)
+processAvatar.Position = UDim2.new(0.5, -26, 0, 15)
+processAvatar.BackgroundColor3 = Color3.fromRGB(45, 48, 55)
+processAvatar.Image = ""
+processAvatar.Parent = stepProcess
+
+local pAvCorner = Instance.new("UICorner")
+pAvCorner.CornerRadius = UDim.new(1, 0)
+pAvCorner.Parent = processAvatar
+
+local processTargetName = Instance.new("TextLabel")
+processTargetName.Size = UDim2.new(1, 0, 0, 18)
+processTargetName.Position = UDim2.new(0, 0, 0, 75)
+processTargetName.BackgroundTransparency = 1
+processTargetName.Text = "Username"
+processTargetName.TextColor3 = Color3.fromRGB(255, 255, 255)
+processTargetName.TextSize = 13
+processTargetName.Font = Enum.Font.GothamBold
+processTargetName.TextXAlignment = Enum.TextXAlignment.Center
+processTargetName.Parent = stepProcess
+
+local processAmountContainer = Instance.new("Frame")
+processAmountContainer.Size = UDim2.new(0, 220, 0, 32)
+processAmountContainer.Position = UDim2.new(0.5, -110, 0, 100)
+processAmountContainer.BackgroundTransparency = 1
+processAmountContainer.Parent = stepProcess
+
+local pAmountIcon = Instance.new("ImageLabel")
+pAmountIcon.Size = UDim2.new(0, 22, 0, 22)
+pAmountIcon.Position = UDim2.new(0, 20, 0.5, -11)
+pAmountIcon.BackgroundTransparency = 1
+pAmountIcon.Image = "rbxassetid://11560341132"
+pAmountIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+pAmountIcon.Parent = processAmountContainer
+
+local pAmountText = Instance.new("TextLabel")
+pAmountText.Size = UDim2.new(1, -50, 1, 0)
+pAmountText.Position = UDim2.new(0, 48, 0, 0)
+pAmountText.BackgroundTransparency = 1
+pAmountText.Text = "10"
+pAmountText.TextColor3 = Color3.fromRGB(255, 255, 255)
+pAmountText.TextSize = 22
+pAmountText.Font = Enum.Font.GothamBold
+pAmountText.TextXAlignment = Enum.TextXAlignment.Left
+pAmountText.Parent = processAmountContainer
+
+-- Spinner
+local spinnerIcon = Instance.new("ImageLabel")
+spinnerIcon.Size = UDim2.new(0, 36, 0, 36)
+spinnerIcon.Position = UDim2.new(0.5, -18, 0, 150)
+spinnerIcon.BackgroundTransparency = 1
+spinnerIcon.Image = "rbxassetid://6031097225"
+spinnerIcon.ImageColor3 = customButtonColor
+spinnerIcon.Parent = stepProcess
+
+local processLabel = Instance.new("TextLabel")
+processLabel.Size = UDim2.new(1, 0, 0, 24)
+processLabel.Position = UDim2.new(0, 0, 0, 192)
+processLabel.BackgroundTransparency = 1
+processLabel.Text = "Processing..."
+processLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+processLabel.TextSize = 13
+processLabel.Font = Enum.Font.GothamBold
+processLabel.TextXAlignment = Enum.TextXAlignment.Center
+processLabel.Parent = stepProcess
+
+RunService.RenderStepped:Connect(function(_, dt)
+	if stepProcess.Visible then
+		spinnerIcon.Rotation = spinnerIcon.Rotation + (dt * 300)
+	end
+end)
+
+
+-- ================= 5-QADAM: MUVAFFAQIYAT =================
+local stepSuccess = Instance.new("Frame")
+stepSuccess.Size = UDim2.new(1, 0, 1, 0)
+stepSuccess.BackgroundTransparency = 1
+stepSuccess.Visible = false
+stepSuccess.Parent = container
+
+local checkCircle = Instance.new("Frame")
+checkCircle.Size = UDim2.new(0, 48, 0, 48)
+checkCircle.Position = UDim2.new(0.5, -24, 0, 45)
+checkCircle.BackgroundColor3 = Color3.fromRGB(35, 60, 45)
+checkCircle.Parent = stepSuccess
+
+local ccCorner = Instance.new("UICorner")
+ccCorner.CornerRadius = UDim.new(1, 0)
+ccCorner.Parent = checkCircle
+
+local checkIcon = Instance.new("TextLabel")
+checkIcon.Size = UDim2.new(1, 0, 1, 0)
+checkIcon.BackgroundTransparency = 1
+checkIcon.Text = "✓"
+checkIcon.TextColor3 = Color3.fromRGB(50, 220, 110)
+checkIcon.TextSize = 24
+checkIcon.Font = Enum.Font.GothamBold
+checkIcon.Parent = checkCircle
+
+local successMsg = Instance.new("TextLabel")
+successMsg.Size = UDim2.new(1, 0, 0, 30)
+successMsg.Position = UDim2.new(0, 0, 0, 110)
+successMsg.BackgroundTransparency = 1
+successMsg.Text = "10 Robux sent to Username !"
+successMsg.TextColor3 = Color3.fromRGB(50, 220, 110)
+successMsg.TextSize = 14
+successMsg.Font = Enum.Font.GothamBold
+successMsg.TextXAlignment = Enum.TextXAlignment.Center
+successMsg.Parent = stepSuccess
+
+local okButton = Instance.new("TextButton")
+okButton.Size = UDim2.new(0.9, 0, 0, 38)
+okButton.Position = UDim2.new(0.05, 0, 0, 165)
+okButton.BackgroundColor3 = customButtonColor
+okButton.Text = "OK"
+okButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+okButton.TextSize = 13
+okButton.Font = Enum.Font.GothamBold
+okButton.Parent = stepSuccess
+
+local okCorner = Instance.new("UICorner")
+okCorner.CornerRadius = UDim.new(0, 8)
+okCorner.Parent = okButton
+
+
+-- --- MANTIQ QISMI ---
+
+local currentTargetName = ""
+
+local function resetToHome()
+	step1.Visible = true
+	step2.Visible = false
+	step3.Visible = false
+	stepProcess.Visible = false
+	stepSuccess.Visible = false
+	searchInput.Text = ""
+end
+
+local function loadFriendsList()
+	for _, child in ipairs(friendsScroll:GetChildren()) do
+		if child:IsA("TextButton") then child:Destroy() end
+	end
+	
+	local success, pages = pcall(function()
+		return Players:GetFriendsAsync(player.UserId)
+	end)
+	
+	local friendsList = {}
+	if success then
+		while true do
+			local items = pages:GetCurrentPage()
+			for _, friend in ipairs(items) do table.insert(friendsList, friend) end
+			if pages.IsFinished then break else pages:AdvanceToNextPageAsync() end
+		end
+	end
+	
+	local finalFriends = {}
+	if #friendsList > 0 then
+		for i = 1, math.min(15, #friendsList) do table.insert(finalFriends, friendsList[i]) end
+	else
+		for i = 1, 6 do table.insert(finalFriends, {Username = "Player_" .. tostring(i), Id = player.UserId}) end
+	end
+	
+	friendsScroll.CanvasSize = UDim2.new(0, 0, 0, #finalFriends * 50)
+	
+	for _, friend in ipairs(finalFriends) do
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.new(1, 0, 0, 45)
+		btn.BackgroundColor3 = Color3.fromRGB(35, 38, 44)
+		btn.AutoButtonColor = true
+		btn.Text = ""
+		btn.Parent = friendsScroll
+		
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0, 8)
+		c.Parent = btn
+		
+		local av = Instance.new("ImageLabel")
+		av.Size = UDim2.new(0, 32, 0, 32)
+		av.Position = UDim2.new(0, 8, 0.5, -16)
+		av.BackgroundTransparency = 1
+		av.Parent = btn
+		
+		local avC = Instance.new("UICorner")
+		avC.CornerRadius = UDim.new(1, 0)
+		avC.Parent = av
+		
+		task.spawn(function()
+			local targetId = friend.Id or player.UserId
+			local thumbSuccess, thumbUrl = pcall(function()
+				return Players:GetUserThumbnailAsync(targetId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size42x42)
+			end)
+			if thumbSuccess and thumbUrl then
+				av.Image = thumbUrl
+				av.BackgroundTransparency = 0
+				av.BackgroundColor3 = Color3.fromRGB(45, 48, 55)
+			end
+		end)
+		
+		local nm = Instance.new("TextLabel")
+		nm.Size = UDim2.new(1, -55, 0, 16)
+		nm.Position = UDim2.new(0, 50, 0, 7)
+		nm.BackgroundTransparency = 1
+		nm.Text = friend.Username
+		nm.TextColor3 = Color3.fromRGB(255, 255, 255)
+		nm.TextSize = 12
+		nm.Font = Enum.Font.GothamBold
+		nm.TextXAlignment = Enum.TextXAlignment.Left
+		nm.Parent = btn
+		
+		local tg = Instance.new("TextLabel")
+		tg.Size = UDim2.new(1, -55, 0, 14)
+		tg.Position = UDim2.new(0, 50, 0, 23)
+		tg.BackgroundTransparency = 1
+		tg.Text = "@" .. friend.Username
+		tg.TextColor3 = Color3.fromRGB(150, 150, 150)
+		tg.TextSize = 10
+		tg.Font = Enum.Font.Gotham
+		tg.TextXAlignment = Enum.TextXAlignment.Left
+		tg.Parent = btn
+		
+		btn.MouseButton1Click:Connect(function()
+			currentTargetName = friend.Username
+			miniName.Text = currentTargetName
+			miniAvatar.Image = av.Image
+			miniAvatar.BackgroundTransparency = av.BackgroundTransparency
+			miniAvatar.BackgroundColor3 = Color3.fromRGB(45, 48, 55)
+			
+			step1.Visible = false
+			step2.Visible = true
+		end)
+	end
+end
+
+openButton.MouseButton1Click:Connect(function()
+	if not mainFrame.Visible then
+		resetToHome()
+		mainFrame.Visible = true
+		task.spawn(loadFriendsList)
+	else
+		mainFrame.Visible = false
+	end
+end)
+
+closeButton.MouseButton1Click:Connect(function()
+	mainFrame.Visible = false
+	resetToHome()
+end)
+
+searchInput.FocusLost:Connect(function(enterPressed)
+	if not enterPressed then return end
+	local targetName = searchInput.Text
+	if targetName == "" or targetName == "Searching..." or targetName == "Not Found!" then return end
+	
+	local originalText = targetName
+	searchInput.Text = "Searching..."
+	
+	pcall(function()
+		local userId = Players:GetUserIdFromNameAsync(originalText)
+		if userId then
+			currentTargetName = originalText
+			miniName.Text = originalText
+			
+			local content, _ = Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
+			miniAvatar.Image = content
+			miniAvatar.BackgroundTransparency = 0
+			miniAvatar.BackgroundColor3 = Color3.fromRGB(45, 48, 55)
+			
+			searchInput.Text = ""
+			step1.Visible = false
+			step2.Visible = true
+		else
+			searchInput.Text = "Not Found!"
+			task.wait(1)
+			searchInput.Text = ""
+		end
+	end)
+end)
+
+nextButton.MouseButton1Click:Connect(function()
+	bigAvatar.Image = miniAvatar.Image
+	bigAvatar.BackgroundTransparency = miniAvatar.BackgroundTransparency
+	bigAvatar.BackgroundColor3 = miniAvatar.BackgroundColor3
+	
+	finalName.Text = currentTargetName
+	finalAmountText.Text = formatNumber(selectedAmount)
+	
+	step2.Visible = false
+	step3.Visible = true
+end)
+
+-- SEND TUGMASI BOSILGANDA ANIMATSIYA VA BALANSNI KAMAYTIRISH
+sendFinalBtn.MouseButton1Click:Connect(function()
+	-- 1. Tugma bosilish animatsiyasi
+	local clickTweenInfo = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(sendFinalBtn, clickTweenInfo, {Size = UDim2.new(0.86, 0, 0, 34), BackgroundColor3 = Color3.fromRGB(30, 70, 200)}):Play()
+	task.wait(0.08)
+	TweenService:Create(sendFinalBtn, clickTweenInfo, {Size = UDim2.new(0.9, 0, 0, 38), BackgroundColor3 = customButtonColor}):Play()
+	
+	-- 2. Ma'lumotlarni o'rnatish
+	processAvatar.Image = bigAvatar.Image
+	processAvatar.BackgroundTransparency = bigAvatar.BackgroundTransparency
+	processAvatar.BackgroundColor3 = Color3.fromRGB(45, 48, 55)
+	processTargetName.Text = currentTargetName
+	pAmountText.Text = formatNumber(selectedAmount)
+	
+	step3.Visible = false
+	stepProcess.Visible = true
+	
+	task.wait(1.5)
+	
+	-- 3. BALANSNI PASTGA TUSHIRISH (56,052 dan tanlangan miqdorga kamayib borish)
+	local startBal = currentBalance
+	local endBal = currentBalance - selectedAmount
+	local stepsCount = 15
+	
+	task.spawn(function()
+		for i = 1, stepsCount do
+			currentBalance = math.round(startBal - ((startBal - endBal) * (i / stepsCount)))
+			balanceText.Text = formatNumber(currentBalance)
+			task.wait(0.02)
+		end
+		currentBalance = endBal
+		balanceText.Text = formatNumber(currentBalance)
+	end)
+	
+	-- Muvaffaqiyat xabari
+	successMsg.Text = formatNumber(selectedAmount) .. " Robux sent to " .. currentTargetName .. " !"
+	
+	stepProcess.Visible = false
+	stepSuccess.Visible = true
+end)
+
+okButton.MouseButton1Click:Connect(function()
+	mainFrame.Visible = false
+	resetToHome()
+end)
